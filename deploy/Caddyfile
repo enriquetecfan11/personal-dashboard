@@ -1,0 +1,44 @@
+{
+	auto_https off
+	admin off
+}
+
+:80 {
+	root * /srv
+	encode gzip
+
+	# Equivalente al proxy de Vite para el calendario ICS
+	handle_path /api/ics/* {
+		rewrite * /calendar/ical{uri}
+		reverse_proxy https://calendar.google.com {
+			header_up Host calendar.google.com
+		}
+	}
+
+	# MCP de AgentDesk (sin CORS): el navegador llama a /api/agentdesk y Caddy
+	# lo reenvía al servidor. El Bearer lo pone Caddy desde el entorno, no el cliente.
+	handle /api/agentdesk {
+		rewrite * {$AGENTDESK_MCP_PATH:/api/mcp}
+		reverse_proxy {$AGENTDESK_MCP_ORIGIN} {
+			header_up Authorization "Bearer {$VITE_AGENTDESK_MCP_TOKEN}"
+			flush_interval -1
+		}
+	}
+
+	# API Docker de solo lectura. Exige usuario y contraseña (hash bcrypt) ANTES
+	# de que Caddy añada el Bearer token, que solo existe en el servidor y nunca
+	# llega al navegador. Cualquier Authorization del cliente se sustituye.
+	handle /api/docker/* {
+		basic_auth {
+			admin {$DASHBOARD_AUTH_HASH}
+		}
+		reverse_proxy docker-api:8787 {
+			header_up Authorization "Bearer {$DOCKER_API_TOKEN}"
+		}
+	}
+
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}

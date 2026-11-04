@@ -25,9 +25,9 @@ export class DockerApiError extends Error {
   }
 }
 
-export async function fetchDockerSnapshot(token: string, signal?: AbortSignal): Promise<DockerSnapshot> {
+export async function fetchDockerSnapshot(token?: string, signal?: AbortSignal): Promise<DockerSnapshot> {
   const response = await fetch('/api/docker/containers', {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
     cache: 'no-store',
     signal,
   });

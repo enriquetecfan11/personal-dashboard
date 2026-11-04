@@ -4,3 +4,15 @@ dist/
 .env.local
 *.local
 .DS_Store
+.dashboard-login
+.env.*
+!.env.example
+new-env.txt
+*.log
+npm-debug.log*
+*.tsbuildinfo
+coverage/
+.vite/
+.vscode/
+.idea/
+Thumbs.db

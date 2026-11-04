@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 const AGENTDESK_PROXY_PATH = '/api/agentdesk';
 
-function buildProxy(env: Record<string, string>) {
+function buildProxy(env: Record<string, string>, dockerToken = '') {
   const proxy: Record<string, object> = {
     '/api/ics': {
       target: 'https://calendar.google.com',
@@ -14,6 +14,8 @@ function buildProxy(env: Record<string, string>) {
     '/api/docker': {
       target: 'http://127.0.0.1:8787',
       changeOrigin: false,
+      // Solo servidor (dev/preview): el token no se incrusta en el bundle.
+      ...(dockerToken ? { headers: { Authorization: `Bearer ${dockerToken}` } } : {}),
     },
   };
 
@@ -31,7 +33,7 @@ function buildProxy(env: Record<string, string>) {
 }
 
 export default defineConfig(({ mode }) => {
-  const proxy = buildProxy(loadEnv(mode, '.', 'VITE_'));
+  const proxy = buildProxy(loadEnv(mode, '.', 'VITE_'), loadEnv(mode, '.', 'DOCKER_API_').DOCKER_API_TOKEN);
   return {
     plugins: [react(), tailwindcss()],
     server: { host: true, port: 5173, proxy },

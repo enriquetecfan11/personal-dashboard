@@ -1,0 +1,32 @@
+services:
+  dashboard:
+    build: .
+    container_name: personal-dashboard
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:80"
+    env_file: .env
+    depends_on:
+      - docker-api
+
+  # API de monitorización Docker: solo lectura, sin puertos publicados.
+  # Solo es alcanzable por el dashboard (Caddy) dentro de la red de compose.
+  docker-api:
+    image: node:22-alpine
+    container_name: docker-api
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "server.mjs"]
+    environment:
+      DOCKER_API_TOKEN: ${DOCKER_API_TOKEN:?falta DOCKER_API_TOKEN en .env}
+      DOCKER_API_HOST: "0.0.0.0"
+    user: "1000:${DOCKER_GID:-983}"
+    group_add:
+      - "${DOCKER_GID:-983}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./docker-api:/app:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro

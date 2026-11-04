@@ -6,7 +6,7 @@ import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
 
 const STORAGE_KEY = 'personal-dashboard:service-links';
-const AGENT_DESK_URL = 'https://mara-core.bombay-pomano.ts.net/';
+const AGENT_DESK_URL = 'https://mara-core.bombay-pomano.ts.net:10000/';
 const HINDSIGHT_URL = 'https://mara-core.bombay-pomano.ts.net:8443/';
 
 const DEFAULT_LINKS: ServiceLink[] = [

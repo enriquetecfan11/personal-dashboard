@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, Box, CheckCircle2, CircleSlash2, LockKeyhole, RefreshCw, ServerCrash } from 'lucide-react';
+import { Box, CheckCircle2, CircleSlash2, LockKeyhole, RefreshCw, ServerCrash } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { DockerApiError, fetchDockerSnapshot, type DockerContainer } from '../../services/docker';
-
-const TOKEN_KEY = 'personal-dashboard.docker-api-token';
 
 function formatBytes(bytes: number) {
   if (!bytes) return '0 MB';
@@ -32,31 +30,29 @@ function DockerTile({ container }: { container: DockerContainer }) {
 function Metric({ label, value }: { label: string; value: string }) { return <div className="rounded-xl border border-line bg-bg p-2.5"><p className="text-[10px] text-muted">{label}</p><p className="mt-1 truncate text-xs font-semibold">{value}</p></div>; }
 
 export function DockerContainers() {
-  const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY) || '');
-  const [input, setInput] = useState(token);
   const [containers, setContainers] = useState<DockerContainer[]>([]);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [denied, setDenied] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const refresh = useCallback(async (currentToken: string) => {
-    if (!currentToken) return;
-    setLoading(true); setError(null);
+  // El token vive solo en el servidor: el proxy exige usuario y contraseña
+  // (el navegador los pide) y añade el Bearer a la API.
+  const refresh = useCallback(async () => {
+    setLoading(true);
     try {
-      const snapshot = await fetchDockerSnapshot(currentToken);
-      setContainers(snapshot.containers); setLastUpdated(snapshot.collectedAt);
+      const snapshot = await fetchDockerSnapshot();
+      setContainers(snapshot.containers); setLastUpdated(snapshot.collectedAt); setError(null); setDenied(false);
     } catch (reason) {
-      if (reason instanceof DockerApiError && reason.status === 401) { sessionStorage.removeItem(TOKEN_KEY); setToken(''); setError('Token no válido.'); }
-      else setError(reason instanceof Error ? reason.message : 'No se pudo consultar Docker.');
+      if (reason instanceof DockerApiError && reason.status === 401) setDenied(true);
+      else { setDenied(false); setError(reason instanceof Error ? reason.message : 'No se pudo consultar Docker.'); }
     } finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { if (!token) return; void refresh(token); const interval = window.setInterval(() => void refresh(token), 15_000); return () => window.clearInterval(interval); }, [token, refresh]);
+  useEffect(() => { if (denied) return; void refresh(); const interval = window.setInterval(() => void refresh(), 15_000); return () => window.clearInterval(interval); }, [denied, refresh]);
 
-  function connect(event: React.FormEvent) { event.preventDefault(); const next = input.trim(); if (!next) return; sessionStorage.setItem(TOKEN_KEY, next); setToken(next); }
-
-  return <section className="flex flex-col gap-3"><div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="flex items-center gap-2 text-sm font-semibold"><Box className="h-4 w-4 text-accent" />Docker · CHUWI HeroBox</h2><p className="mt-1 text-[11px] text-muted">Solo lectura · actualización automática cada 15 segundos</p></div>{token && <Button onClick={() => void refresh(token)} disabled={loading}><RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />Actualizar</Button>}</div>
-    {!token ? <Card className="flex flex-wrap items-center gap-3 p-4"><LockKeyhole className="h-5 w-5 shrink-0 text-muted" /><form onSubmit={connect} className="flex min-w-0 flex-1 flex-wrap gap-2"><input type="password" value={input} onChange={event => setInput(event.target.value)} placeholder="Token de la API Docker" aria-label="Token de la API Docker" className="min-w-[220px] flex-1 rounded-xl border border-line bg-bg px-3 py-2.5 text-xs outline-none focus:border-accent" /><Button variant="primary" type="submit">Conectar</Button></form></Card> : error ? <Card className="flex items-center gap-3 p-4 text-xs text-muted"><ServerCrash className="h-5 w-5 shrink-0 text-amber-500" /><div><p className="font-medium text-content">Docker no disponible</p><p className="mt-1">{error}</p></div></Card> : containers.length === 0 ? <Card className="flex items-center gap-3 p-4 text-xs text-muted"><CircleSlash2 className="h-5 w-5" />No hay contenedores Docker.</Card> : <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">{containers.map(container => <DockerTile key={container.id} container={container} />)}</div>}
-    {token && lastUpdated && <p className="flex items-center gap-1.5 text-[10px] text-muted"><CheckCircle2 className="h-3 w-3 text-green-500" />Última lectura: {new Date(lastUpdated).toLocaleTimeString()}</p>}
+  return <section className="flex flex-col gap-3"><div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="flex items-center gap-2 text-sm font-semibold"><Box className="h-4 w-4 text-accent" />Docker · CHUWI HeroBox</h2><p className="mt-1 text-[11px] text-muted">Solo lectura · actualización automática cada 15 segundos</p></div><Button onClick={() => { setDenied(false); void refresh(); }} disabled={loading}><RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />Actualizar</Button></div>
+    {denied ? <Card className="flex items-center gap-3 p-4 text-xs text-muted"><LockKeyhole className="h-5 w-5 shrink-0" /><div><p className="font-medium text-content">Acceso restringido</p><p className="mt-1">Inicia sesión cuando el navegador lo pida y pulsa Actualizar.</p></div></Card> : error ? <Card className="flex items-center gap-3 p-4 text-xs text-muted"><ServerCrash className="h-5 w-5 shrink-0 text-amber-500" /><div><p className="font-medium text-content">Docker no disponible</p><p className="mt-1">{error}</p></div></Card> : containers.length === 0 ? <Card className="flex items-center gap-3 p-4 text-xs text-muted"><CircleSlash2 className="h-5 w-5" />No hay contenedores Docker.</Card> : <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">{containers.map(container => <DockerTile key={container.id} container={container} />)}</div>}
+    {!denied && lastUpdated && <p className="flex items-center gap-1.5 text-[10px] text-muted"><CheckCircle2 className="h-3 w-3 text-green-500" />Última lectura: {new Date(lastUpdated).toLocaleTimeString()}</p>}
   </section>;
 }
