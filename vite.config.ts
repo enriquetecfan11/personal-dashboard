@@ -11,6 +11,10 @@ function buildProxy(env: Record<string, string>) {
       changeOrigin: true,
       rewrite: (path: string) => path.replace('/api/ics', '/calendar/ical'),
     },
+    '/api/docker': {
+      target: 'http://127.0.0.1:8787',
+      changeOrigin: false,
+    },
   };
 
   // AgentDesk no envía cabeceras CORS: el navegador habla con Vite (mismo origen).
