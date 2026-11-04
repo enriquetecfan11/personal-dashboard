@@ -1,4 +1,4 @@
-export type Page = 'home' | 'calendar' | 'tasks' | 'uptime';
+export type Page = 'home' | 'calendar' | 'tasks' | 'uptime' | 'services';
 
 type Theme = 'dark' | 'light';
 
@@ -63,6 +63,21 @@ export interface Service {
   lastCheck: Date;
   /** Latencias de los últimos checks (ms). */
   history: number[];
+}
+
+/* ---------- Enlaces de Servicios ---------- */
+
+export type ServiceLinkIcon = 'bot' | 'brain' | 'link';
+export type ServiceLinkAccess = 'public' | 'private';
+
+export interface ServiceLink {
+  id: string;
+  name: string;
+  description: string;
+  url: string;
+  icon: ServiceLinkIcon;
+  access: ServiceLinkAccess;
+  enabled: boolean;
 }
 
 /* ---------- Finanzas ---------- */
