@@ -84,37 +84,42 @@ body {
  */
 @media (min-width: 1024px) and (max-width: 1366px) and (orientation: landscape) {
   .dashboard-home {
-    gap: clamp(0.5rem, 1.15vw, 0.75rem) !important;
-    padding: clamp(0.75rem, 1.55vw, 1.25rem) !important;
+    gap: clamp(0.375rem, 0.8vw, 0.625rem) !important;
+    padding: clamp(0.5rem, 1vw, 0.875rem) !important;
+    min-width: 0;
+    overflow-x: hidden;
   }
 
   .dashboard-home-grid {
-    gap: clamp(0.5rem, 1.15vw, 0.75rem) !important;
+    gap: clamp(0.375rem, 0.8vw, 0.625rem) !important;
+    min-width: 0;
   }
 
   .dashboard-home-left,
+  .dashboard-home-center,
   .dashboard-home-right {
-    gap: clamp(0.5rem, 1.15vw, 0.75rem) !important;
+    gap: clamp(0.375rem, 0.8vw, 0.625rem) !important;
+    min-width: 0;
   }
 
   .dashboard-home-markets {
-    height: clamp(7rem, 14vh, 9rem) !important;
+    height: clamp(5.5rem, 10vh, 7rem) !important;
   }
 
   .dashboard-widget {
-    border-radius: clamp(0.75rem, 1.35vw, 1rem) !important;
+    border-radius: clamp(0.625rem, 1vw, 0.875rem) !important;
   }
 
   .dashboard-big-clock {
-    padding: clamp(1rem, 1.8vw, 1.5rem) !important;
+    padding: clamp(0.625rem, 1.25vw, 1rem) !important;
   }
 
   .dashboard-big-clock time {
-    font-size: clamp(4rem, 8.2vw, 6rem) !important;
+    font-size: clamp(2.75rem, 6vw, 4.5rem) !important;
   }
 
   .dashboard-big-clock time + span {
-    font-size: clamp(1.1rem, 2vw, 1.5rem) !important;
+    font-size: clamp(0.875rem, 1.4vw, 1.125rem) !important;
   }
 
   .dashboard-big-clock p,
@@ -123,12 +128,12 @@ body {
   }
 
   .dashboard-next-meeting {
-    gap: clamp(0.5rem, 1vw, 0.75rem) !important;
-    padding: clamp(0.75rem, 1.35vw, 1rem) !important;
+    gap: clamp(0.35rem, 0.7vw, 0.5rem) !important;
+    padding: clamp(0.5rem, 1vw, 0.75rem) !important;
   }
 
   .dashboard-next-meeting .text-2xl {
-    font-size: clamp(1rem, 1.65vw, 1.35rem) !important;
+    font-size: clamp(0.875rem, 1.35vw, 1.125rem) !important;
   }
 
   .dashboard-next-meeting .text-sm {
@@ -136,100 +141,100 @@ body {
   }
 
   .dashboard-day-agenda {
-    padding: clamp(0.75rem, 1.35vw, 1rem) !important;
+    padding: clamp(0.5rem, 1vw, 0.75rem) !important;
   }
 
   .dashboard-day-agenda > div:nth-child(2) {
-    margin-top: clamp(0.35rem, 0.7vw, 0.5rem) !important;
-    margin-bottom: clamp(0.35rem, 0.7vw, 0.5rem) !important;
-    gap: clamp(0.25rem, 0.5vw, 0.375rem) !important;
+    margin-top: clamp(0.2rem, 0.4vw, 0.35rem) !important;
+    margin-bottom: clamp(0.2rem, 0.4vw, 0.35rem) !important;
+    gap: clamp(0.125rem, 0.3vw, 0.25rem) !important;
   }
 
   .dashboard-day-agenda [class*="min-h-[44px]"] {
-    min-height: clamp(2rem, 5.4vh, 2.75rem) !important;
-    max-height: clamp(3.5rem, 8vh, 5rem) !important;
-    gap: clamp(0.4rem, 0.75vw, 0.65rem) !important;
-    padding-inline: clamp(0.5rem, 0.85vw, 0.75rem) !important;
+    min-height: clamp(1.65rem, 4vh, 2.25rem) !important;
+    max-height: clamp(2.75rem, 6vh, 3.75rem) !important;
+    gap: clamp(0.25rem, 0.55vw, 0.45rem) !important;
+    padding-inline: clamp(0.3rem, 0.6vw, 0.5rem) !important;
   }
 
   .dashboard-day-agenda [class*="w-[64px]"] {
-    width: clamp(3.25rem, 4.8vw, 4rem) !important;
+    width: clamp(2.75rem, 4vw, 3.5rem) !important;
   }
 
   .dashboard-day-agenda [class*="text-[13px]"] {
-    font-size: clamp(0.6875rem, 0.9vw, 0.8125rem) !important;
+    font-size: clamp(0.625rem, 0.78vw, 0.75rem) !important;
   }
 
   .dashboard-day-agenda [class*="text-[14px]"] {
-    font-size: clamp(0.6875rem, 0.95vw, 0.8125rem) !important;
-  }
-
-  .dashboard-day-agenda [class*="text-[12px]"] {
     font-size: clamp(0.625rem, 0.82vw, 0.75rem) !important;
   }
 
+  .dashboard-day-agenda [class*="text-[12px]"] {
+    font-size: clamp(0.5625rem, 0.7vw, 0.6875rem) !important;
+  }
+
   .dashboard-weather {
-    padding: clamp(0.75rem, 1.35vw, 1rem) !important;
+    padding: clamp(0.5rem, 1vw, 0.75rem) !important;
   }
 
   .dashboard-weather .text-6xl {
-    font-size: clamp(2.5rem, 5.2vw, 4rem) !important;
+    font-size: clamp(2rem, 4vw, 3rem) !important;
   }
 
   .dashboard-weather .h-14 {
-    width: clamp(2.25rem, 4vw, 3.25rem) !important;
-    height: clamp(2.25rem, 4vw, 3.25rem) !important;
+    width: clamp(2rem, 3.25vw, 2.75rem) !important;
+    height: clamp(2rem, 3.25vw, 2.75rem) !important;
   }
 
   .dashboard-weather .mt-4 {
-    margin-top: clamp(0.5rem, 1vw, 0.75rem) !important;
+    margin-top: clamp(0.3rem, 0.6vw, 0.5rem) !important;
   }
 
   .dashboard-weather .grid {
-    gap: clamp(0.25rem, 0.55vw, 0.5rem) !important;
-    padding-top: clamp(0.5rem, 1vw, 0.75rem) !important;
+    gap: clamp(0.125rem, 0.35vw, 0.3rem) !important;
+    padding-top: clamp(0.3rem, 0.6vw, 0.5rem) !important;
   }
 
   .dashboard-radio {
-    gap: clamp(0.35rem, 0.7vw, 0.5rem) !important;
-    padding: clamp(0.625rem, 1vw, 0.875rem) !important;
+    gap: clamp(0.2rem, 0.45vw, 0.35rem) !important;
+    padding: clamp(0.375rem, 0.7vw, 0.625rem) !important;
   }
 
   .dashboard-radio .h-9,
   .dashboard-radio .w-9 {
-    width: clamp(1.75rem, 3vw, 2.25rem) !important;
-    height: clamp(1.75rem, 3vw, 2.25rem) !important;
+    width: clamp(1.5rem, 2.5vw, 1.875rem) !important;
+    height: clamp(1.5rem, 2.5vw, 1.875rem) !important;
   }
 
   .dashboard-radio button.h-9,
   .dashboard-radio button.w-9 {
-    width: clamp(1.75rem, 3vw, 2.25rem) !important;
-    height: clamp(1.75rem, 3vw, 2.25rem) !important;
+    width: clamp(1.5rem, 2.5vw, 1.875rem) !important;
+    height: clamp(1.5rem, 2.5vw, 1.875rem) !important;
   }
 
   .dashboard-tasks {
-    padding: clamp(0.75rem, 1.35vw, 1rem) !important;
+    padding: clamp(0.5rem, 1vw, 0.75rem) !important;
   }
 
   .dashboard-tasks [class*="h-[54px]"] {
-    height: clamp(2.5rem, 6.2vh, 3.375rem) !important;
-    gap: clamp(0.4rem, 0.8vw, 0.65rem) !important;
+    height: clamp(2.25rem, 5vh, 2.75rem) !important;
+    gap: clamp(0.25rem, 0.55vw, 0.45rem) !important;
   }
 
   .dashboard-tasks [class*="text-[14px]"] {
-    font-size: clamp(0.6875rem, 0.95vw, 0.8125rem) !important;
+    font-size: clamp(0.625rem, 0.82vw, 0.75rem) !important;
   }
 
   .dashboard-stock-ticker {
-    gap: clamp(0.35rem, 0.7vw, 0.5rem) !important;
-    padding: clamp(0.625rem, 1.15vw, 0.875rem) clamp(0.75rem, 1.5vw, 1.25rem) !important;
+    gap: clamp(0.2rem, 0.45vw, 0.35rem) !important;
+    padding: clamp(0.375rem, 0.7vw, 0.625rem) clamp(0.5rem, 1vw, 0.875rem) !important;
   }
 
   .dashboard-stock-ticker > div {
-    gap: clamp(0.35rem, 0.7vw, 0.5rem) !important;
+    gap: clamp(0.2rem, 0.45vw, 0.35rem) !important;
   }
 
   .dashboard-stock-ticker .grid {
-    gap: clamp(0.25rem, 0.55vw, 0.5rem) !important;
+    gap: clamp(0.125rem, 0.35vw, 0.3rem) !important;
   }
 }
