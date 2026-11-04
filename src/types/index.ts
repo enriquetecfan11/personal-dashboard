@@ -1,4 +1,4 @@
-export type Page = 'home' | 'calendar' | 'tasks' | 'uptime' | 'services';
+export type Page = 'home' | 'calendar' | 'tasks' | 'uptime' | 'services' | 'tradingview';
 
 type Theme = 'dark' | 'light';
 

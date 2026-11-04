@@ -5,6 +5,7 @@ import {
   Home,
   PanelsTopLeft,
   ListTodo,
+  LineChart,
 } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { ThemeToggle } from './ThemeToggle';
@@ -15,6 +16,7 @@ const NAV_ITEMS: Array<{ id: Page; label: string; icon: typeof Home }> = [
   { id: 'tasks', label: 'Tareas', icon: ListTodo },
   { id: 'uptime', label: 'Uptime', icon: Activity },
   { id: 'services', label: 'Servicios', icon: PanelsTopLeft },
+  { id: 'tradingview', label: 'TradingView', icon: LineChart },
 ];
 
 export function Sidebar({ page, onNavigate }: { page: Page; onNavigate: (p: Page) => void }) {
