@@ -1,4 +1,4 @@
-import { Calendar, Check, CloudOff, ListTodo, Plus, RefreshCw } from 'lucide-react';
+import { Calendar, Check, CloudOff, ListTodo, Pencil, Plus, RefreshCw, X } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { Task, TaskPriority } from '../types';
 import { PageHeader } from '../components/ui/EmptyState';
@@ -6,6 +6,12 @@ import { useClock } from '../hooks/useClock';
 import { useTasks } from '../hooks/useTasks';
 import { fmtDue, isSameDay } from '../lib/format';
 import { cn } from '../lib/cn';
+import { env } from '../config/env';
+import {
+  completeTask as completeRemoteTask,
+  createTask as createRemoteTask,
+  updateTask as updateRemoteTask,
+} from '../services/tasks';
 
 const LOCAL_TASKS_KEY = 'pd.tasks.local';
 const LOCAL_DONE_KEY = 'pd.tasks.done';
@@ -53,6 +59,10 @@ export function TasksPage() {
   const [localTasks, setLocalTasks] = useState<Task[]>(readLocalTasks);
   const [doneIds, setDoneIds] = useState<Set<string>>(readDoneIds);
   const [title, setTitle] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingTitle, setEditingTitle] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     localStorage.setItem(LOCAL_TASKS_KEY, JSON.stringify(localTasks));
@@ -84,11 +94,29 @@ export function TasksPage() {
   const today = pending.filter((task) => task.dueDate && isSameDay(task.dueDate, now));
   const upcoming = pending.filter((task) => !task.dueDate || !isSameDay(task.dueDate, now));
 
-  function addTask(event: FormEvent<HTMLFormElement>) {
+  async function addTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const cleanTitle = title.trim();
     if (!cleanTitle) return;
 
+    setActionError(null);
+    setSaving(true);
+    try {
+      if (env.agentdeskMcpUrl) {
+        await createRemoteTask(cleanTitle);
+        setTitle('');
+        refresh();
+      } else {
+        addLocalTask(cleanTitle);
+      }
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'No se pudo crear la tarea');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function addLocalTask(cleanTitle: string) {
     setLocalTasks((current) => [
       {
         id: `local-${Date.now()}`,
@@ -102,14 +130,61 @@ export function TasksPage() {
     setTitle('');
   }
 
-  function completeTask(task: Task) {
+  async function completeTask(task: Task) {
+    setActionError(null);
     if (task.source === 'local') {
       setLocalTasks((current) =>
         current.map((item) => (item.id === task.id ? { ...item, status: 'done' } : item)),
       );
       return;
     }
-    setDoneIds((current) => new Set(current).add(task.id));
+    setSaving(true);
+    try {
+      await completeRemoteTask(task.id);
+      setDoneIds((current) => new Set(current).add(task.id));
+      refresh();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'No se pudo completar la tarea');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function startEdit(task: Task) {
+    setActionError(null);
+    setEditingId(task.id);
+    setEditingTitle(task.title);
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setEditingTitle('');
+  }
+
+  async function saveEdit(task: Task) {
+    const cleanTitle = editingTitle.trim();
+    if (!cleanTitle || cleanTitle === task.title) {
+      cancelEdit();
+      return;
+    }
+
+    setActionError(null);
+    setSaving(true);
+    try {
+      if (task.source === 'local') {
+        setLocalTasks((current) =>
+          current.map((item) => (item.id === task.id ? { ...item, title: cleanTitle } : item)),
+        );
+      } else {
+        await updateRemoteTask(task.id, cleanTitle);
+        refresh();
+      }
+      cancelEdit();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'No se pudo actualizar la tarea');
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -144,11 +219,17 @@ export function TasksPage() {
         <button
           type="submit"
           className="rounded-xl bg-accent px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-          disabled={!title.trim()}
+          disabled={!title.trim() || saving}
         >
-          Añadir
+          {saving ? 'Guardando…' : 'Añadir'}
         </button>
       </form>
+
+      {actionError && (
+        <p className="shrink-0 rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs text-red-400">
+          {actionError}
+        </p>
+      )}
 
       <div className="scroll-slim min-h-0 flex-1 overflow-y-auto pr-1">
         {loading && !remoteTasks && <Message icon={RefreshCw} title="Cargando tareas…" />}
@@ -160,13 +241,13 @@ export function TasksPage() {
         )}
 
         {today.length > 0 && (
-          <TaskSection title="Hoy" tasks={today} now={now} onComplete={completeTask} />
+          <TaskSection title="Hoy" tasks={today} now={now} onComplete={completeTask} editingId={editingId} editingTitle={editingTitle} saving={saving} onEdit={startEdit} onEditTitle={setEditingTitle} onSaveEdit={saveEdit} onCancelEdit={cancelEdit} />
         )}
         {upcoming.length > 0 && (
-          <TaskSection title="Próximamente" tasks={upcoming} now={now} onComplete={completeTask} />
+          <TaskSection title="Próximamente" tasks={upcoming} now={now} onComplete={completeTask} editingId={editingId} editingTitle={editingTitle} saving={saving} onEdit={startEdit} onEditTitle={setEditingTitle} onSaveEdit={saveEdit} onCancelEdit={cancelEdit} />
         )}
         {completed.length > 0 && (
-          <TaskSection title="Completadas" tasks={completed} now={now} onComplete={completeTask} completed />
+          <TaskSection title="Completadas" tasks={completed} now={now} onComplete={completeTask} completed editingId={editingId} editingTitle={editingTitle} saving={saving} onEdit={startEdit} onEditTitle={setEditingTitle} onSaveEdit={saveEdit} onCancelEdit={cancelEdit} />
         )}
       </div>
 
@@ -185,19 +266,46 @@ function TaskSection({
   now,
   onComplete,
   completed = false,
+  editingId,
+  editingTitle,
+  saving,
+  onEdit,
+  onEditTitle,
+  onSaveEdit,
+  onCancelEdit,
 }: {
   title: string;
   tasks: Task[];
   now: Date;
   onComplete: (task: Task) => void;
   completed?: boolean;
+  editingId: string | null;
+  editingTitle: string;
+  saving: boolean;
+  onEdit: (task: Task) => void;
+  onEditTitle: (title: string) => void;
+  onSaveEdit: (task: Task) => void;
+  onCancelEdit: () => void;
 }) {
   return (
     <section className="mb-5">
       <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted">{title}</h2>
       <div className="overflow-hidden rounded-xl border border-line bg-card">
         {tasks.map((task) => (
-          <TaskRow key={task.id} task={task} now={now} completed={completed} onComplete={onComplete} />
+          <TaskRow
+            key={task.id}
+            task={task}
+            now={now}
+            completed={completed}
+            onComplete={onComplete}
+            editing={editingId === task.id}
+            editingTitle={editingTitle}
+            saving={saving}
+            onEdit={onEdit}
+            onEditTitle={onEditTitle}
+            onSaveEdit={onSaveEdit}
+            onCancelEdit={onCancelEdit}
+          />
         ))}
       </div>
     </section>
@@ -209,11 +317,25 @@ function TaskRow({
   now,
   completed,
   onComplete,
+  editing,
+  editingTitle,
+  saving,
+  onEdit,
+  onEditTitle,
+  onSaveEdit,
+  onCancelEdit,
 }: {
   task: Task;
   now: Date;
   completed: boolean;
   onComplete: (task: Task) => void;
+  editing: boolean;
+  editingTitle: string;
+  saving: boolean;
+  onEdit: (task: Task) => void;
+  onEditTitle: (title: string) => void;
+  onSaveEdit: (task: Task) => void;
+  onCancelEdit: () => void;
 }) {
   const priority = PRIORITY_META[task.priority];
   const overdue = task.dueDate && task.dueDate.getTime() < now.getTime() && !completed;
@@ -232,22 +354,45 @@ function TaskRow({
           className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line transition-colors hover:border-accent hover:bg-accent/10"
         />
       )}
-      <div className="min-w-0 flex-1">
-        <p className={cn('truncate text-sm font-medium', completed ? 'text-muted line-through' : 'text-content')}>
-          {task.title}
-        </p>
-        {(task.dueDate || task.project) && (
-          <div className={cn('mt-1 flex items-center gap-2 text-[11px]', overdue ? 'text-red-400' : 'text-muted')}>
-            {task.dueDate && (
-              <span className="flex items-center gap-1">
-                <Calendar className="h-3 w-3" />
-                {overdue ? 'Vencida' : fmtDue(task.dueDate, now)}
-              </span>
-            )}
-            {task.project && <span className="truncate">· {task.project}</span>}
-          </div>
-        )}
-      </div>
+      {editing ? (
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <input
+            autoFocus
+            value={editingTitle}
+            onChange={(event) => onEditTitle(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') onSaveEdit(task);
+              if (event.key === 'Escape') onCancelEdit();
+            }}
+            className="min-w-0 flex-1 rounded-md border border-line bg-elevated px-2 py-1 text-sm text-content outline-none focus:border-accent"
+            aria-label={`Editar ${task.title}`}
+          />
+          <button type="button" onClick={() => onSaveEdit(task)} disabled={saving} className="text-xs font-semibold text-accent">Guardar</button>
+          <button type="button" onClick={onCancelEdit} disabled={saving} aria-label="Cancelar edición" className="text-muted hover:text-content"><X className="h-4 w-4" /></button>
+        </div>
+      ) : (
+        <div className="min-w-0 flex-1">
+          <p className={cn('truncate text-sm font-medium', completed ? 'text-muted line-through' : 'text-content')}>
+            {task.title}
+          </p>
+          {(task.dueDate || task.project) && (
+            <div className={cn('mt-1 flex items-center gap-2 text-[11px]', overdue ? 'text-red-400' : 'text-muted')}>
+              {task.dueDate && (
+                <span className="flex items-center gap-1">
+                  <Calendar className="h-3 w-3" />
+                  {overdue ? 'Vencida' : fmtDue(task.dueDate, now)}
+                </span>
+              )}
+              {task.project && <span className="truncate">· {task.project}</span>}
+            </div>
+          )}
+        </div>
+      )}
+      {!completed && !editing && (
+        <button type="button" onClick={() => onEdit(task)} aria-label={`Editar ${task.title}`} className="shrink-0 text-muted hover:text-content">
+          <Pencil className="h-3.5 w-3.5" />
+        </button>
+      )}
       {!completed && (
         <span className="flex shrink-0 items-center gap-1.5 text-[10px] font-semibold text-muted">
           <span className={cn('h-2 w-2 rounded-full', priority.dot)} />

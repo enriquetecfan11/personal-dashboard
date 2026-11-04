@@ -18,6 +18,20 @@ import { mcpToolCall } from './mcpClient';
  */
 const AGENTDESK_PROXY_PATH = '/api/agentdesk';
 
+function taskArgs(values: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined && value !== ''));
+}
+
+function callTaskTool(tool: string, args: Record<string, unknown>): Promise<unknown> {
+  if (!env.agentdeskMcpUrl) throw new Error('AgentDesk no está configurado');
+  return mcpToolCall({
+    url: AGENTDESK_PROXY_PATH,
+    token: env.agentdeskMcpToken || undefined,
+    tool,
+    args,
+  });
+}
+
 export async function fetchTasks(): Promise<RemotePayload<Task[]>> {
   if (!env.agentdeskMcpUrl) return { data: [] };
 
@@ -34,6 +48,30 @@ export async function fetchTasks(): Promise<RemotePayload<Task[]>> {
   const tasks = normalizeTasks(raw);
   // Un proyecto sin tareas es un dato válido, no un error: la UI pinta «Todo al día».
   return { data: tasks };
+}
+
+export async function createTask(title: string): Promise<void> {
+  await callTaskTool(
+    'create_task',
+    taskArgs({
+      title,
+      projectId: env.tasksProjectId || undefined,
+      project: env.tasksProjectId ? undefined : env.tasksProject || undefined,
+      priority: 'medium',
+    }),
+  );
+}
+
+export async function updateTask(taskId: string, title: string): Promise<void> {
+  await callTaskTool('update_task', taskArgs({ taskId, title }));
+}
+
+export async function updateTaskStatus(taskId: string, status: TaskStatus): Promise<void> {
+  await callTaskTool('update_task_status', { taskId, status });
+}
+
+export async function completeTask(taskId: string): Promise<void> {
+  await callTaskTool('complete_task', { taskId });
 }
 
 /* ----- Normalización tolerante de estados y prioridades ----- */

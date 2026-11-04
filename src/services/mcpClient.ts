@@ -91,7 +91,7 @@ async function handshake(url: string, token?: string): Promise<void> {
       id: 1,
       method: 'initialize',
       params: {
-        protocolVersion: '2025-03-26',
+        protocolVersion: '2025-06-18',
         capabilities: {},
         clientInfo: { name: 'personal-dashboard', version: '0.1.0' },
       },
@@ -385,7 +385,7 @@ async function ensureSseInitialized(session: SseSession, token?: string): Promis
         jsonrpc: '2.0',
         method: 'initialize',
         params: {
-          protocolVersion: '2025-03-26',
+          protocolVersion: '2025-06-18',
           capabilities: {},
           clientInfo: { name: 'personal-dashboard', version: '0.1.0' },
         },
