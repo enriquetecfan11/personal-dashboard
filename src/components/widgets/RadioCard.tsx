@@ -105,7 +105,7 @@ export function RadioCard() {
   }
 
   return (
-    <Card className="flex shrink-0 flex-col gap-3 p-4">
+    <Card className="dashboard-widget dashboard-radio flex shrink-0 flex-col gap-3 p-4">
       <audio
         ref={audioRef}
         aria-label={`Audio en directo de ${station.name}`}

@@ -112,7 +112,7 @@ export function DayAgenda({ onNavigate }: { onNavigate?: (p: Page) => void }) {
   const hasData = shownCount > 0;
 
   return (
-    <Card className="flex h-full min-h-0 flex-col p-5">
+    <Card className="dashboard-widget dashboard-day-agenda flex h-full min-h-0 flex-col p-5">
       {/* Cabecera */}
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-muted">

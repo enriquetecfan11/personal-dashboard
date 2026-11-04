@@ -30,7 +30,7 @@ export function StockTicker() {
   }));
 
   return (
-    <Card className="relative flex min-h-0 items-stretch gap-2 px-6 py-4">
+    <Card className="dashboard-widget dashboard-stock-ticker relative flex min-h-0 items-stretch gap-2 px-6 py-4">
       <DataMeta
         className="absolute right-4 top-3"
         updatedAt={updatedAt}

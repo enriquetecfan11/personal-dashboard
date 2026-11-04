@@ -83,7 +83,7 @@ export function TasksPending() {
   }
 
   return (
-    <Card className="flex h-full min-h-0 flex-col p-6">
+    <Card className="dashboard-widget dashboard-tasks flex h-full min-h-0 flex-col p-6">
       <div className="flex shrink-0 items-center justify-between">
         <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-muted">
           <ListChecks className="h-4 w-4" />

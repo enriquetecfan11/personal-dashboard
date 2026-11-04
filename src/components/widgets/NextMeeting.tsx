@@ -26,7 +26,7 @@ export function NextMeeting() {
 
   if (loading && !events) {
     return (
-      <Card className="flex min-h-0 flex-col p-6">
+      <Card className="dashboard-widget dashboard-next-meeting flex min-h-0 flex-col p-6">
         <div className="animate-pulse space-y-3">
           <div className="h-3 w-28 rounded bg-elevated" />
           <div className="h-6 w-52 rounded bg-elevated" />
@@ -39,7 +39,7 @@ export function NextMeeting() {
 
   if (!next) {
     return (
-      <Card className="flex min-h-0 flex-col justify-center p-6">
+      <Card className="dashboard-widget dashboard-next-meeting flex min-h-0 flex-col justify-center p-6">
         <EmptyState icon={Bell} title="Sin más reuniones" subtitle="Disfruta del día" />
       </Card>
     );
@@ -58,7 +58,7 @@ export function NextMeeting() {
   const startPct = Math.min(100, Math.max(0, 100 - (minsToStart / 60) * 100));
 
   return (
-    <Card className="flex flex-col justify-between gap-4 p-6" style={{ borderLeft: `3px solid ${color}` }}>
+    <Card className="dashboard-widget dashboard-next-meeting flex flex-col justify-between gap-4 p-6" style={{ borderLeft: `3px solid ${color}` }}>
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted">
           {ongoing ? 'En curso' : 'Próxima reunión'}

@@ -9,11 +9,11 @@ import { RadioCard } from '../components/widgets/RadioCard';
 
 export function HomePage({ onNavigate }: { onNavigate?: (p: Page) => void }) {
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4 p-6">
+    <div className="dashboard-home flex h-full min-h-0 flex-col gap-4 p-6">
       {/* 3 columnas: reloj+reunión | agenda | meteo+tareas */}
-      <div className="grid min-h-0 flex-1 grid-cols-12 gap-4">
+      <div className="dashboard-home-grid grid min-h-0 flex-1 grid-cols-12 gap-4">
         {/* Izquierda: reloj + próxima reunión */}
-        <div className="col-span-4 flex min-h-0 flex-col gap-4">
+        <div className="dashboard-home-left col-span-4 flex min-h-0 flex-col gap-4">
           <div className="min-h-0 flex-1 overflow-hidden">
             <BigClock />
           </div>
@@ -21,12 +21,12 @@ export function HomePage({ onNavigate }: { onNavigate?: (p: Page) => void }) {
         </div>
 
         {/* Centro: agenda */}
-        <div className="col-span-5 min-h-0">
+        <div className="dashboard-home-center col-span-5 min-h-0">
           <DayAgenda onNavigate={onNavigate} />
         </div>
 
         {/* Derecha: meteorología + radio + tareas */}
-        <div className="col-span-3 flex min-h-0 flex-col gap-4">
+        <div className="dashboard-home-right col-span-3 flex min-h-0 flex-col gap-4">
           <WeatherCard />
           <RadioCard />
           <div className="min-h-0 flex-1">
@@ -36,7 +36,7 @@ export function HomePage({ onNavigate }: { onNavigate?: (p: Page) => void }) {
       </div>
 
       {/* Cotizaciones */}
-      <div className="h-[176px] shrink-0">
+      <div className="dashboard-home-markets h-[176px] shrink-0">
         <StockTicker />
       </div>
     </div>

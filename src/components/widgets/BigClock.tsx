@@ -15,7 +15,7 @@ export function BigClock() {
   const dayPct = ((minutesOfDay(now) / (24 * 60)) * 100).toFixed(1);
 
   return (
-    <Card className="flex h-full min-h-0 flex-col p-8">
+    <Card className="dashboard-widget dashboard-big-clock flex h-full min-h-0 flex-col p-8">
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted">
           {dateLabel}

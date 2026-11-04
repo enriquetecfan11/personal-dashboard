@@ -40,7 +40,7 @@ export function WeatherCard() {
 
   if (!weather) {
     return (
-      <Card className="flex flex-col justify-between p-6">
+      <Card className="dashboard-widget dashboard-weather flex flex-col justify-between p-6">
         {loading ? (
           <WeatherSkeleton />
         ) : (
@@ -58,7 +58,7 @@ export function WeatherCard() {
   const Icon = conditionIcons[weather.condition];
 
   return (
-    <Card className="flex flex-col justify-between p-6">
+    <Card className="dashboard-widget dashboard-weather flex flex-col justify-between p-6">
       <div className="flex items-start justify-between">
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">
