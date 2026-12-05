@@ -1,23 +1,7 @@
 import type { Page } from '../../types';
-import {
-  Activity,
-  CalendarDays,
-  Home,
-  PanelsTopLeft,
-  ListTodo,
-  LineChart,
-} from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { ThemeToggle } from './ThemeToggle';
-
-const NAV_ITEMS: Array<{ id: Page; label: string; icon: typeof Home }> = [
-  { id: 'home', label: 'Inicio', icon: Home },
-  { id: 'calendar', label: 'Calendario', icon: CalendarDays },
-  { id: 'tasks', label: 'Tareas', icon: ListTodo },
-  { id: 'uptime', label: 'Uptime', icon: Activity },
-  { id: 'services', label: 'Servicios', icon: PanelsTopLeft },
-  { id: 'tradingview', label: 'TradingView', icon: LineChart },
-];
+import { NAV_ITEMS } from './navItems';
 
 export function Sidebar({ page, onNavigate }: { page: Page; onNavigate: (p: Page) => void }) {
   return (

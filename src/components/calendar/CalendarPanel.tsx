@@ -27,7 +27,7 @@ export function CalendarPanel({
   const allDisabled = sources.length > 0 && sources.every((source) => !source.enabled);
 
   return (
-    <Card className="flex w-60 shrink-0 flex-col p-4 xl:w-64">
+    <Card className="calendar-panel flex w-60 shrink-0 flex-col p-4 xl:w-64">
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
           <CalendarDays className="h-3.5 w-3.5" />
@@ -60,7 +60,7 @@ export function CalendarPanel({
         </div>
       )}
 
-      <div className="mt-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto scroll-slim pr-0.5">
+      <div className="calendar-sources mt-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto scroll-slim pr-0.5">
         {loading && sources.length === 0
           ? Array.from({ length: 3 }).map((_, index) => (
               <div key={index} className="animate-pulse rounded-lg px-2 py-2">
@@ -122,7 +122,7 @@ export function CalendarPanel({
         )}
       </div>
 
-      <div className="mt-auto shrink-0 border-t border-line pt-3">
+      <div className="calendar-summary mt-auto shrink-0 border-t border-line pt-3">
         {total !== undefined && (
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-[10px] uppercase tracking-[0.16em] text-muted">En el rango</span>

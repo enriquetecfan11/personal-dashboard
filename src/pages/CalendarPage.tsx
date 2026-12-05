@@ -128,7 +128,7 @@ export function CalendarPage() {
     : undefined;
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4 p-6">
+    <div className="page page-calendar scroll-slim flex h-full min-h-0 flex-col gap-4 p-6">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-xl font-semibold tracking-tight">Calendario</h1>
@@ -172,8 +172,8 @@ export function CalendarPage() {
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1 gap-4">
-        <section className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="calendar-body flex min-h-0 flex-1 gap-4">
+        <section className="calendar-grid scroll-slim flex min-h-0 min-w-0 flex-1 flex-col">
           {activeSources.length === 0 ? (
             <Card className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-6">
               <EmptyState

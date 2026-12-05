@@ -6,8 +6,21 @@ import { WeatherCard } from '../components/widgets/WeatherCard';
 import { TasksPending } from '../components/widgets/TasksPending';
 import { StockTicker } from '../components/widgets/StockTicker';
 import { RadioCard } from '../components/widgets/RadioCard';
+import { useCompactMode } from '../hooks/useCompactMode';
 
 export function HomePage({ onNavigate }: { onNavigate?: (p: Page) => void }) {
+  const compact = useCompactMode();
+
+  // Los widgets ocultos no se montan: la Pi no pinta ni consulta lo que no se ve.
+  if (compact) {
+    return (
+      <div className="compact-home">
+        <WeatherCard compact />
+        <NextMeeting compact />
+      </div>
+    );
+  }
+
   return (
     <div className="dashboard-home flex h-full min-h-0 flex-col gap-4 p-6">
       {/* 3 columnas: reloj+reunión | agenda | meteo+tareas */}

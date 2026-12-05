@@ -35,12 +35,12 @@ function accentFor(condition: WeatherCondition, big: boolean): string {
 }
 
 /** Meteorología en vivo (OpenWeather) con caché local y refresco manual. */
-export function WeatherCard() {
+export function WeatherCard({ compact = false }: { compact?: boolean }) {
   const { data: weather, loading, error, updatedAt, refresh } = useWeather();
 
   if (!weather) {
     return (
-      <Card className="dashboard-widget dashboard-weather flex flex-col justify-between p-6">
+      <Card className={compact ? 'compact-card justify-center' : 'dashboard-widget dashboard-weather flex flex-col justify-between p-6'}>
         {loading ? (
           <WeatherSkeleton />
         ) : (
@@ -56,6 +56,31 @@ export function WeatherCard() {
   }
 
   const Icon = conditionIcons[weather.condition];
+
+  if (compact) {
+    return (
+      <Card className="compact-card compact-weather">
+        <div className="compact-card-header">
+          <p className="compact-label">
+            <MapPin className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{weather.location}</span>
+          </p>
+          <DataMeta updatedAt={null} loading={loading} error={error} onRefresh={refresh} />
+        </div>
+        <div className="compact-weather-now">
+          <Icon className={`compact-weather-icon ${accentFor(weather.condition, true)}`} strokeWidth={1.5} />
+          <p className="compact-temp">
+            {fmtNum(weather.temp, 1)}
+            <span className="compact-unit">°C</span>
+          </p>
+        </div>
+        <p className="compact-detail flex justify-center gap-4 tabular-nums">
+          <span>Máx {weather.hi}°</span>
+          <span>Mín {weather.lo}°</span>
+        </p>
+      </Card>
+    );
+  }
 
   return (
     <Card className="dashboard-widget dashboard-weather flex flex-col justify-between p-6">

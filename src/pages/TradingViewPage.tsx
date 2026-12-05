@@ -58,7 +58,7 @@ function TradingViewChart({ symbol, theme }: { symbol: string; theme: 'dark' | '
   }, [symbol, theme]);
 
   return (
-    <div ref={containerRef} className="tradingview-widget-container h-full min-h-[520px] w-full overflow-hidden rounded-2xl" />
+    <div ref={containerRef} className="tradingview-widget-container trading-chart h-full min-h-[520px] w-full overflow-hidden rounded-2xl" />
   );
 }
 
@@ -80,7 +80,7 @@ export function TradingViewPage() {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-5 overflow-y-auto p-6 scroll-slim">
+    <div className="page page-trading flex h-full min-h-0 flex-col gap-5 overflow-y-auto p-6 scroll-slim">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
@@ -94,7 +94,7 @@ export function TradingViewPage() {
         </a>
       </header>
 
-      <Card className="flex flex-wrap items-end gap-3 p-4">
+      <Card className="trading-controls flex shrink-0 flex-wrap items-end gap-3 p-4">
         <label className="min-w-60 flex-1 text-xs text-muted">
           Símbolo
           <div className="mt-1 flex gap-2">
@@ -107,11 +107,11 @@ export function TradingViewPage() {
         </div>
       </Card>
 
-      <Card className="min-h-[520px] flex-1 overflow-hidden p-1">
+      <Card className="trading-card min-h-[520px] flex-1 overflow-hidden p-1">
         <TradingViewChart symbol={symbol} theme={theme} />
       </Card>
 
-      <p className="text-[11px] text-muted">Widget oficial de TradingView. La disponibilidad y el retraso de los datos dependen del mercado y del instrumento seleccionado.</p>
+      <p className="trading-note text-[11px] text-muted">Widget oficial de TradingView. La disponibilidad y el retraso de los datos dependen del mercado y del instrumento seleccionado.</p>
     </div>
   );
 }

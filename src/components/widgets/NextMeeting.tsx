@@ -2,7 +2,8 @@ import { Bell, MapPin, Video } from 'lucide-react';
 import { useMemo } from 'react';
 import type { CalendarEvent } from '../../types';
 import { calendarColor } from '../../lib/events';
-import { fmtRange, nextRelevantEvent } from '../../lib/events';
+import { capitalize, fmtRange, nextRelevantEvent } from '../../lib/events';
+import { fmtDue } from '../../lib/format';
 import { useClock } from '../../hooks/useClock';
 import { useEvents } from '../../hooks/useEvents';
 import { Card } from '../ui/Card';
@@ -14,19 +15,26 @@ function countdownLabel(start: Date, now: Date): string {
   const diffMin = Math.round((start.getTime() - now.getTime()) / 60_000);
   if (diffMin <= 0) return 'ahora';
   if (diffMin < 60) return `en ${diffMin} min`;
+  if (diffMin >= 24 * 60) {
+    const days = Math.floor(diffMin / (24 * 60));
+    const hours = Math.floor((diffMin % (24 * 60)) / 60);
+    return hours > 0 ? `en ${days} d ${hours} h` : `en ${days} d`;
+  }
   const h = Math.floor(diffMin / 60);
   const m = diffMin % 60;
   return m > 0 ? `en ${h} h ${m} min` : `en ${h} h`;
 }
 
-export function NextMeeting() {
+export function NextMeeting({ compact = false }: { compact?: boolean }) {
   const now = useClock(5000);
   const { data: events, loading, updatedAt, refresh } = useEvents();
   const next = useMemo(() => nextRelevantEvent(events ?? [], now), [events, now]);
 
+  const shell = compact ? 'compact-card justify-center' : 'dashboard-widget dashboard-next-meeting flex min-h-0 flex-col';
+
   if (loading && !events) {
     return (
-      <Card className="dashboard-widget dashboard-next-meeting flex min-h-0 flex-col p-6">
+      <Card className={cn(shell, !compact && 'p-6')}>
         <div className="animate-pulse space-y-3">
           <div className="h-3 w-28 rounded bg-elevated" />
           <div className="h-6 w-52 rounded bg-elevated" />
@@ -39,7 +47,7 @@ export function NextMeeting() {
 
   if (!next) {
     return (
-      <Card className="dashboard-widget dashboard-next-meeting flex min-h-0 flex-col justify-center p-6">
+      <Card className={cn(shell, !compact && 'justify-center p-6')}>
         <EmptyState icon={Bell} title="Sin más reuniones" subtitle="Disfruta del día" />
       </Card>
     );
@@ -48,6 +56,26 @@ export function NextMeeting() {
   const { event, ongoing } = next as { event: CalendarEvent; ongoing: boolean };
   // Fuentes de calendario vendrán con la integración de agenda; sin ellas, color neutro.
   const color = calendarColor([], event.calendarId);
+
+  if (compact) {
+    return (
+      <Card className="compact-card compact-event" style={{ borderLeft: `3px solid ${color}` }}>
+        <div className="compact-card-header">
+          <p className="compact-label">{ongoing ? 'En curso' : 'Próximo evento'}</p>
+          <DataMeta updatedAt={null} loading={loading} onRefresh={refresh} />
+        </div>
+        <p className="compact-title">{event.title}</p>
+        <p className="compact-detail tabular-nums">
+          <span>{capitalize(fmtDue(event.start, now))}</span>
+          {' · '}
+          <span className="whitespace-nowrap">{event.allDay ? 'Todo el día' : fmtRange(event)}</span>
+        </p>
+        <p className={cn('compact-countdown', ongoing && 'text-accent')}>
+          {ongoing ? `Termina ${countdownLabel(event.end, now)}` : `Empieza ${countdownLabel(event.start, now)}`}
+        </p>
+      </Card>
+    );
+  }
 
   /* Barra de progreso:
    * - En curso → fracción transcurrida del evento.

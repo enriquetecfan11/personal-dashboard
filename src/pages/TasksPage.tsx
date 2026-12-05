@@ -188,7 +188,7 @@ export function TasksPage() {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-5 p-6">
+    <div className="page page-tasks scroll-slim flex h-full min-h-0 flex-col gap-5 p-6">
       <PageHeader
         title="Tareas"
         subtitle={`${pending.length} pendiente${pending.length === 1 ? '' : 's'}`}
@@ -231,7 +231,7 @@ export function TasksPage() {
         </p>
       )}
 
-      <div className="scroll-slim min-h-0 flex-1 overflow-y-auto pr-1">
+      <div className="tasks-list scroll-slim min-h-0 flex-1 overflow-y-auto pr-1">
         {loading && !remoteTasks && <Message icon={RefreshCw} title="Cargando tareas…" />}
         {!loading && error && !tasks.length && (
           <Message icon={CloudOff} title="No se pudieron cargar las tareas" subtitle="Prueba a actualizar de nuevo" />
