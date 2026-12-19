@@ -57,7 +57,7 @@ export async function createTask(title: string): Promise<void> {
       title,
       projectId: env.tasksProjectId || undefined,
       project: env.tasksProjectId ? undefined : env.tasksProject || undefined,
-      priority: 'medium',
+      priority: 'normal',
     }),
   );
 }
@@ -71,7 +71,8 @@ export async function updateTaskStatus(taskId: string, status: TaskStatus): Prom
 }
 
 export async function completeTask(taskId: string): Promise<void> {
-  await callTaskTool('complete_task', { taskId });
+  // complete_task exige lease de agente; desde el dashboard se cierra con update_task.
+  await callTaskTool('update_task', { taskId, status: 'done' });
 }
 
 /* ----- Normalización tolerante de estados y prioridades ----- */

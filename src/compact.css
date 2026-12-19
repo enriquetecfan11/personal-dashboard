@@ -224,13 +224,11 @@
   max-height: none;
 }
 
-/* Uptime: los tres contadores en una sola fila. */
-.compact .uptime-summary {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.375rem;
-}
-.compact .uptime-summary > div {
-  min-width: 0;
+/* Homelab: cuadrícula compacta de dos columnas. */
+.compact .homelab-app-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
-  padding: 0.5rem;
+}
+.compact .homelab-app-card {
+  padding: 0.75rem;
 }

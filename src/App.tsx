@@ -5,10 +5,9 @@ import { HomePage } from './pages/HomePage';
 import { CalendarPage } from './pages/CalendarPage';
 import { TasksPage } from './pages/TasksPage';
 import { UptimePage } from './pages/UptimePage';
-import { ServicesPage } from './pages/ServicesPage';
 import { TradingViewPage } from './pages/TradingViewPage';
 
-const VALID_PAGES: Page[] = ['home', 'calendar', 'tasks', 'uptime', 'services', 'tradingview'];
+const VALID_PAGES: Page[] = ['home', 'calendar', 'tasks', 'uptime', 'tradingview'];
 
 /** Deep-link: ?page=calendar|tasks|uptime útil para kiosk en la Raspberry Pi. */
 function initialPage(): Page {
@@ -34,8 +33,6 @@ export default function App() {
         return <TasksPage />;
       case 'uptime':
         return <UptimePage />;
-      case 'services':
-        return <ServicesPage />;
       case 'tradingview':
         return <TradingViewPage />;
     }

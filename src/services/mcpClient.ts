@@ -442,9 +442,9 @@ async function callSse({ url, token, tool, args }: McpCallOptions): Promise<Json
 
 function extractResult<T>(rpc: JsonRpcResponse): T {
   if (rpc.error) throw new Error(`MCP: ${rpc.error.message ?? 'error desconocido'}`);
-  if (rpc.result?.isError) throw new Error('MCP: la herramienta devolvió un error');
 
   const text = rpc.result?.content?.find((c) => c.type === 'text')?.text;
+  if (rpc.result?.isError) throw new Error(typeof text === 'string' && text.trim() ? text : 'MCP: la herramienta devolvió un error');
   if (typeof text === 'string') {
     try {
       return JSON.parse(text) as T;
