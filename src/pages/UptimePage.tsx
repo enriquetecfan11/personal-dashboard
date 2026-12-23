@@ -3,10 +3,12 @@ import { Activity, Plus, Server } from 'lucide-react';
 import {
   appsForDevice,
   loadHomelab,
+  fetchHomelabConfig,
   moveApp,
   newId,
   pingHomelabUrl,
   saveHomelab,
+  saveHomelabConfig,
   statusFromReachability,
   type HomelabApp,
   type HomelabConfig,
@@ -16,6 +18,8 @@ import { Button } from '../components/ui/Button';
 import { HomelabDeviceGroup } from '../components/uptime/HomelabDeviceGroup';
 import { HomelabModal } from '../components/uptime/HomelabModal';
 import { HomelabServiceForm, type HomelabFormValues } from '../components/uptime/HomelabServiceForm';
+import { DockerContainers } from '../components/uptime/DockerContainers';
+import { ProxmoxHealth } from '../components/uptime/ProxmoxHealth';
 
 const CHECK_INTERVAL_MS = 30_000;
 
@@ -27,6 +31,7 @@ export function UptimePage() {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<HomelabApp | null>(null);
   const [checking, setChecking] = useState(false);
+  const [backendLoaded, setBackendLoaded] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dropTargetId, setDropTargetId] = useState<string | null>(null);
   const configRef = useRef(config);
@@ -36,6 +41,25 @@ export function UptimePage() {
   const persist = useCallback((next: HomelabConfig) => {
     setConfig(next);
     setStorageError(saveHomelab(next));
+    void saveHomelabConfig(next).catch(error => setStorageError(error instanceof Error ? error.message : 'No se pudo guardar Homelab en el servidor.'));
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void fetchHomelabConfig().then(async remote => {
+      if (!active) return;
+      if (remote) {
+        setConfig(remote);
+        setStorageError(saveHomelab(remote));
+      } else {
+        await saveHomelabConfig(configRef.current);
+      }
+    }).catch(error => {
+      if (active) setStorageError(error instanceof Error ? `Backend de Homelab: ${error.message}` : 'No se pudo cargar Homelab desde el servidor.');
+    }).finally(() => {
+      if (active) setBackendLoaded(true);
+    });
+    return () => { active = false; };
   }, []);
 
   const runChecks = useCallback(async (apps: HomelabApp[]) => {
@@ -64,10 +88,11 @@ export function UptimePage() {
   }, [persist]);
 
   useEffect(() => {
+    if (!backendLoaded) return;
     void runChecks(config.apps);
     const timer = window.setInterval(() => { void runChecks(configRef.current.apps); }, CHECK_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [config.apps, runChecks]);
+  }, [backendLoaded, config.apps, runChecks]);
 
   function resolveDevice(data: HomelabFormValues, current: HomelabConfig): { config: HomelabConfig; deviceId: string } {
     if (data.deviceId !== '__new__') return { config: current, deviceId: data.deviceId };
@@ -137,6 +162,8 @@ export function UptimePage() {
 
       {storageError && <p className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-xs text-amber-500">{storageError}</p>}
 
+      <ProxmoxHealth />
+
       {empty ? (
         <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-line p-8 text-center">
           <Server className="mb-3 h-7 w-7 text-muted" />
@@ -170,7 +197,9 @@ export function UptimePage() {
         </div>
       )}
 
-      <p className="text-[11px] text-muted">La configuración se guarda en este navegador. Las apps no instaladas aparecen como pendientes. Las URLs se pueden cambiar a HTTPS o subdominio.</p>
+      <DockerContainers />
+
+      <p className="text-[11px] text-muted">Configuración persistida en el servidor y sincronizada entre navegadores. Los invitados LXC/VM se muestran bajo Proxmox; las apps se pueden editar y reordenar.</p>
 
       {adding && (
         <HomelabModal title="Añadir servicio" onClose={() => setAdding(false)}>

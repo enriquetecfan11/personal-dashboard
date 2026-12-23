@@ -13,6 +13,7 @@ npm-debug.log*
 *.tsbuildinfo
 coverage/
 .vite/
+data/
 .vscode/
 .idea/
 Thumbs.db

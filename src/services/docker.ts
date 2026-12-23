@@ -12,6 +12,7 @@ export interface DockerContainer {
   memoryBytes: number;
   memoryLimitBytes: number;
   memoryPercent: number;
+  diskBytes: number;
 }
 
 export interface DockerSnapshot {

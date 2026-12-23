@@ -24,6 +24,10 @@ services:
     environment:
       DOCKER_API_TOKEN: ${DOCKER_API_TOKEN:?falta DOCKER_API_TOKEN en .env}
       DOCKER_API_HOST: "0.0.0.0"
+      PVE_API_URL: ${PVE_API_URL:-https://192.168.1.99:8006}
+      PVE_API_TOKEN: ${PVE_API_TOKEN:-}
+      PVE_TLS_INSECURE: ${PVE_TLS_INSECURE:-false}
+      HOMELAB_CONFIG_FILE: /data/homelab.json
     user: "1000:${DOCKER_GID:-983}"
     group_add:
       - "${DOCKER_GID:-983}"
@@ -33,6 +37,7 @@ services:
       - no-new-privileges:true
     volumes:
       - ./docker-api:/app:ro
+      - ./data:/data
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
       - default

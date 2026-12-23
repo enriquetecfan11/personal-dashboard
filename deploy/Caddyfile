@@ -25,10 +25,11 @@
 		}
 	}
 
-	# API Docker de solo lectura. Exige usuario y contraseña (hash bcrypt) ANTES
+	# APIs de infraestructura. Exigen usuario y contraseña (hash bcrypt) ANTES
 	# de que Caddy añada el Bearer token, que solo existe en el servidor y nunca
 	# llega al navegador. Cualquier Authorization del cliente se sustituye.
-	handle /api/docker/* {
+	@infra path /api/docker/* /api/homelab/* /api/proxmox/*
+	handle @infra {
 		basic_auth {
 			admin {$DASHBOARD_AUTH_HASH}
 		}

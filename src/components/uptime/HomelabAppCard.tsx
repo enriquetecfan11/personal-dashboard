@@ -39,13 +39,13 @@ export function HomelabAppCard({ app, status, dragging, onEdit, onDelete, onDrag
       onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; onDragOver(); }}
       onDrop={event => { event.preventDefault(); event.stopPropagation(); onDrop(); }}
       className={cn(
-        'homelab-app-card group relative flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-card p-4 transition-colors hover:border-accent/40 hover:bg-elevated',
+        'homelab-app-card group relative flex min-w-0 flex-col gap-2 rounded-xl border border-line bg-card p-3 transition-colors hover:border-accent/40 hover:bg-elevated',
         dragging && 'opacity-50',
         pending && 'opacity-90',
       )}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <HomelabAppIcon icon={app.icon} name={app.name} />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -65,7 +65,7 @@ export function HomelabAppCard({ app, status, dragging, onEdit, onDelete, onDrag
           target="_blank"
           rel="noopener noreferrer"
           draggable={false}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-2.5 py-1.5 text-[11px] font-semibold text-white transition-opacity hover:opacity-90"
         >
           <ExternalLink className="h-3.5 w-3.5" />
           Abrir
